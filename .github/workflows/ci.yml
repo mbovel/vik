@@ -179,7 +179,7 @@ jobs:
           git diff --exit-code docs/_docs/evaluation.md
 
   publish:
-    # Releases the tag's version (`vX.Y.Z` publishes X.Y.Z) to Maven Central: the six library modules,
+    # Releases the tag's version (`vX.Y.Z` publishes X.Y.Z) to Maven Central: the five library modules,
     # each on JVM, Scala.js and Scala Native. sbt-ci-release signs with the key of the PGP_SECRET and
     # PGP_PASSPHRASE secrets and uploads through the Sonatype Central Portal with SONATYPE_USERNAME
     # and SONATYPE_PASSWORD — the one-time setup is "Releasing" in CONTRIBUTING.md.

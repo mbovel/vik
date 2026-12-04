@@ -51,6 +51,17 @@ val forkedTests = Seq(
   // The corpus test's wall-clock guard, when the environment raises it (CI: a hard limit, not the budget).
   Test / javaOptions ++= sys.env.get("VIK_CORPUS_BUDGET_MS").map(ms => s"-Dvik.corpus.budgetMs=$ms").toSeq
 )
+
+// The javadoc jar of a JVM row holds the module's API documentation and nothing else. Scaladoc takes `./docs` as the
+// site root unless told otherwise, so every module's jar used to carry a copy of the site, whose links to `api/` lead
+// nowhere there and whose snippets lack the solver. The `-siteroot` below names a directory that does not exist.
+// The site is built by `unidoc` alone, which gives its own `-siteroot`.
+val apiDocsOnly = Seq(Compile / doc / scalacOptions ++= Seq("-siteroot", "no-site"))
+
+// The Scala.js and Scala Native rows publish an empty javadoc jar. Their sources, and so their documentation, are
+// the JVM row's, and Maven Central only asks that the jar be there.
+val emptyJavadoc = Seq(Compile / packageDoc / mappings := Nil)
+
 scalaVersion := scala3Version
 scalacOptions += "-Yexplicit-nulls"
 
@@ -71,9 +82,9 @@ lazy val egraph = projectMatrix
     description := "A congruence closure engine with explanations (an e-graph)",
     libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test
   )
-  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests)
-  .jsPlatform(scalaVersions = Seq(scala3Version))
-  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests)
+  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests ++ apiDocsOnly)
+  .jsPlatform(scalaVersions = Seq(scala3Version), settings = emptyJavadoc)
+  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests ++ emptyJavadoc)
 
 // Generates the subprojects `cdclt` (JVM) and `cdcltJS` from the same sources.
 lazy val cdclt = projectMatrix
@@ -83,9 +94,9 @@ lazy val cdclt = projectMatrix
     description := "A CDCL(T) SAT solver: watched literals, first-UIP learning, theories",
     libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test
   )
-  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests)
-  .jsPlatform(scalaVersions = Seq(scala3Version))
-  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests)
+  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests ++ apiDocsOnly)
+  .jsPlatform(scalaVersions = Seq(scala3Version), settings = emptyJavadoc)
+  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests ++ emptyJavadoc)
 
 // Linear integer arithmetic (simplex and branch and bound): subprojects `lia` (JVM) and `liaJS`.
 lazy val lia = projectMatrix
@@ -95,9 +106,9 @@ lazy val lia = projectMatrix
     description := "Linear integer arithmetic: simplex, branch and bound in a small-model box",
     libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test
   )
-  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests)
-  .jsPlatform(scalaVersions = Seq(scala3Version))
-  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests)
+  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests ++ apiDocsOnly)
+  .jsPlatform(scalaVersions = Seq(scala3Version), settings = emptyJavadoc)
+  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests ++ emptyJavadoc)
 
 // Terms, formulas and the solver over the theories: subprojects `vik` (JVM), `vikJS` and `vikNative`.
 lazy val vik = projectMatrix
@@ -109,9 +120,9 @@ lazy val vik = projectMatrix
     Compile / mainClass := Some("io.bovel.vik.run"), // the command line, also as a native binary
     libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test
   )
-  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests)
-  .jsPlatform(scalaVersions = Seq(scala3Version))
-  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeRelease ++ nativeTests)
+  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests ++ apiDocsOnly)
+  .jsPlatform(scalaVersions = Seq(scala3Version), settings = emptyJavadoc)
+  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeRelease ++ nativeTests ++ emptyJavadoc)
 
 // SMT-LIB 2 scripts: subprojects `smtlib` (JVM) and `smt2JS`.
 lazy val smtlib = projectMatrix
@@ -121,9 +132,9 @@ lazy val smtlib = projectMatrix
     description := "SMT-LIB 2 as written: trees, parser, printer",
     libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test
   )
-  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests)
-  .jsPlatform(scalaVersions = Seq(scala3Version))
-  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests)
+  .jvmPlatform(scalaVersions = Seq(scala3Version), settings = forkedTests ++ apiDocsOnly)
+  .jsPlatform(scalaVersions = Seq(scala3Version), settings = emptyJavadoc)
+  .nativePlatform(scalaVersions = Seq(scala3Version), settings = nativeTests ++ emptyJavadoc)
 
 lazy val runtimeClasspath = taskKey[String]("The runtime classpath, colon-separated, as real paths")
 

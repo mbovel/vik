@@ -25,9 +25,10 @@ A run prints its seed and commit. A script depends on the seed, its index and `b
 ## Releasing
 
 A release is a git tag: `git tag v0.1.0 && git push origin v0.1.0`. The CI's `publish` job then signs
-and uploads the six library modules (JVM, Scala.js and Scala Native rows) to Maven Central under
+and uploads the five library modules (JVM, Scala.js and Scala Native rows) to Maven Central under
 `io.bovel`, with the tag's version (sbt-ci-release; the version between tags is a snapshot and is
-never published by the CI).
+never published by the CI). The API documentation is in the javadoc jars of the JVM rows only. The
+Scala.js and Scala Native rows have the same sources, and their javadoc jars are empty.
 
 One-time setup, done once by the owner:
 
